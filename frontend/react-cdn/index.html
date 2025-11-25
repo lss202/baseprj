@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React CDN Basecode</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        nav {
+            background: #61dafb;
+            padding: 1rem;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-right: 1rem;
+            padding: 0.5rem 1rem;
+            display: inline-block;
+            border-radius: 4px;
+        }
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        nav a.active {
+            background: rgba(255, 255, 255, 0.3);
+            font-weight: bold;
+        }
+        #root {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        p {
+            line-height: 1.6;
+            color: #666;
+        }
+        .render-example {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f0f0f0;
+            border-radius: 8px;
+        }
+        .input-section {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        .user-input {
+            padding: 8px;
+            width: 200px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .add-btn {
+            padding: 8px 16px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .add-btn:hover {
+            background: #45a049;
+        }
+        .user-list {
+            margin-top: 15px;
+            list-style: none;
+            padding: 0;
+        }
+        .user-item {
+            padding: 8px;
+            background: white;
+            margin: 5px 0;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .empty-message {
+            padding: 8px;
+            background: white;
+            margin: 5px 0;
+            border-radius: 4px;
+            text-align: center;
+            color: #999;
+        }
+        .remove-btn {
+            padding: 4px 8px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .remove-btn:hover {
+            background: #da190b;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <!-- React CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <!-- Babel Standalone (JSX 변환용) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // 간단한 라우터 구현
+        function useHashRouter() {
+            const [route, setRoute] = useState(window.location.hash.slice(1) || '/');
+            
+            useEffect(() => {
+                const handleHashChange = () => {
+                    setRoute(window.location.hash.slice(1) || '/');
+                };
+                window.addEventListener('hashchange', handleHashChange);
+                return () => window.removeEventListener('hashchange', handleHashChange);
+            }, []);
+            
+            return route;
+        }
+
+        // Home 컴포넌트
+        function Home() {
+            const [users, setUsers] = useState([]);
+            const [newUserName, setNewUserName] = useState('');
+
+            const addUser = () => {
+                if (newUserName.trim()) {
+                    setUsers([...users, {
+                        id: Date.now(),
+                        name: newUserName.trim()
+                    }]);
+                    setNewUserName('');
+                }
+            };
+
+            const removeUser = (id) => {
+                setUsers(users.filter(user => user.id !== id));
+            };
+
+            return (
+                <div>
+                    <h1>Home 페이지</h1>
+                    <p>이것은 React 18 CDN으로 구현된 SPA 예제입니다.</p>
+                    <p>해시 기반 라우팅을 사용한 클라이언트 사이드 라우팅이 구현되어 있습니다.</p>
+                    <p>About 링크를 클릭하여 다른 페이지로 이동할 수 있습니다.</p>
+                    
+                    <div className="render-example">
+                        <h2>프론트엔드 렌더링 예제 (React Hooks)</h2>
+                        <div className="input-section">
+                            <input
+                                type="text"
+                                value={newUserName}
+                                onChange={(e) => setNewUserName(e.target.value)}
+                                onKeyPress={(e) => e.key === 'Enter' && addUser()}
+                                placeholder="사용자 이름 입력"
+                                className="user-input"
+                            />
+                            <button onClick={addUser} className="add-btn">추가</button>
+                        </div>
+                        <ul className="user-list">
+                            {users.length === 0 ? (
+                                <li className="empty-message">사용자 목록이 비어있습니다</li>
+                            ) : (
+                                users.map(user => (
+                                    <li key={user.id} className="user-item">
+                                        {user.name}
+                                        <button onClick={() => removeUser(user.id)} className="remove-btn">삭제</button>
+                                    </li>
+                                ))
+                            )}
+                        </ul>
+                    </div>
+                </div>
+            );
+        }
+
+        // About 컴포넌트
+        function About() {
+            return (
+                <div>
+                    <h1>About 페이지</h1>
+                    <p>이 프로젝트는 React 18을 CDN으로 로드하여 구현되었습니다.</p>
+                    <p>빌드 도구 없이 단일 HTML 파일로 모든 기능을 제공합니다.</p>
+                    <p>Home 링크를 클릭하여 메인 페이지로 돌아갈 수 있습니다.</p>
+                </div>
+            );
+        }
+
+        // 메인 App 컴포넌트
+        function App() {
+            const route = useHashRouter();
+            
+            const renderRoute = () => {
+                switch(route) {
+                    case '/':
+                        return <Home />;
+                    case '/about':
+                        return <About />;
+                    default:
+                        return <Home />;
+                }
+            };
+            
+            return (
+                <div>
+                    <nav>
+                        <a href="#/" className={route === '/' ? 'active' : ''}>Home</a>
+                        <a href="#/about" className={route === '/about' ? 'active' : ''}>About</a>
+                    </nav>
+                    {renderRoute()}
+                </div>
+            );
+        }
+
+        // React 앱 렌더링
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
+

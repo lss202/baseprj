@@ -1,0 +1,13 @@
+{
+  "name": "next-cdn-basecode",
+  "version": "1.0.0",
+  "description": "Next.js SSR Concept Demo",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["next", "ssr", "demo", "basecode"],
+  "author": "",
+  "license": "MIT"
+}
+

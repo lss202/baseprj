@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vue CDN Basecode</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        nav {
+            background: #42b983;
+            padding: 1rem;
+        }
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin-right: 1rem;
+            padding: 0.5rem 1rem;
+            display: inline-block;
+            border-radius: 4px;
+        }
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        nav a.router-link-active {
+            background: rgba(255, 255, 255, 0.3);
+            font-weight: bold;
+        }
+        #app {
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 1rem;
+        }
+        p {
+            line-height: 1.6;
+            color: #666;
+        }
+        .render-example {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f0f0f0;
+            border-radius: 8px;
+        }
+        .input-section {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+        }
+        .user-input {
+            padding: 8px;
+            width: 200px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .add-btn {
+            padding: 8px 16px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .add-btn:hover {
+            background: #45a049;
+        }
+        .user-list {
+            margin-top: 15px;
+            list-style: none;
+            padding: 0;
+        }
+        .user-item {
+            padding: 8px;
+            background: white;
+            margin: 5px 0;
+            border-radius: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .empty-message {
+            padding: 8px;
+            background: white;
+            margin: 5px 0;
+            border-radius: 4px;
+            text-align: center;
+            color: #999;
+        }
+        .remove-btn {
+            padding: 4px 8px;
+            background: #f44336;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .remove-btn:hover {
+            background: #da190b;
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <nav>
+            <router-link to="/">Home</router-link>
+            <router-link to="/about">About</router-link>
+        </nav>
+        <router-view></router-view>
+    </div>
+
+    <!-- Vue 3 CDN -->
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <!-- Vue Router 4 CDN -->
+    <script src="https://unpkg.com/vue-router@4/dist/vue-router.global.js"></script>
+    
+    <script>
+        const { createApp } = Vue;
+        const { createRouter, createWebHashHistory } = VueRouter;
+
+        // Home 컴포넌트
+        const Home = {
+            data() {
+                return {
+                    users: [],
+                    newUserName: ''
+                }
+            },
+            methods: {
+                addUser() {
+                    if (this.newUserName.trim()) {
+                        this.users.push({
+                            id: Date.now(),
+                            name: this.newUserName.trim()
+                        });
+                        this.newUserName = '';
+                    }
+                },
+                removeUser(id) {
+                    this.users = this.users.filter(user => user.id !== id);
+                }
+            },
+            template: `
+                <div>
+                    <h1>Home 페이지</h1>
+                    <p>이것은 Vue.js 3 CDN으로 구현된 SPA 예제입니다.</p>
+                    <p>Vue Router CDN을 사용한 클라이언트 사이드 라우팅이 구현되어 있습니다.</p>
+                    <p>About 링크를 클릭하여 다른 페이지로 이동할 수 있습니다.</p>
+                    
+                    <div class="render-example">
+                        <h2>프론트엔드 렌더링 예제 (Vue 반응형)</h2>
+                        <div class="input-section">
+                            <input 
+                                v-model="newUserName" 
+                                @keypress.enter="addUser"
+                                type="text" 
+                                placeholder="사용자 이름 입력"
+                                class="user-input"
+                            >
+                            <button @click="addUser" class="add-btn">추가</button>
+                        </div>
+                        <ul class="user-list">
+                            <li v-if="users.length === 0" class="empty-message">
+                                사용자 목록이 비어있습니다
+                            </li>
+                            <li v-for="user in users" :key="user.id" class="user-item">
+                                {{ user.name }}
+                                <button @click="removeUser(user.id)" class="remove-btn">삭제</button>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            `
+        };
+
+        // About 컴포넌트
+        const About = {
+            template: `
+                <div>
+                    <h1>About 페이지</h1>
+                    <p>이 프로젝트는 Vue.js 3와 Vue Router를 CDN으로 로드하여 구현되었습니다.</p>
+                    <p>빌드 도구 없이 단일 HTML 파일로 모든 기능을 제공합니다.</p>
+                    <p>Home 링크를 클릭하여 메인 페이지로 돌아갈 수 있습니다.</p>
+                </div>
+            `
+        };
+
+        // 라우터 설정
+        const routes = [
+            { path: '/', component: Home },
+            { path: '/about', component: About }
+        ];
+
+        const router = createRouter({
+            history: createWebHashHistory(),
+            routes
+        });
+
+        // Vue 앱 생성
+        const app = createApp({});
+        app.use(router);
+        app.mount('#app');
+    </script>
+</body>
+</html>
+
